@@ -34,6 +34,9 @@ For local development you can edit this constant in the `.wp-env.json` file and 
 * `fundy/live_map/organization_id` (string) - Override the organization public ID the Live Map block and shortcode embed. Defaults to the ID fetched when the API key was saved; an empty value renders nothing. Point it at `00000000-0000-0000-0000-000000000000` with a local surge (`ENVIRONMENT=local`) to embed its fake organization.
 * `fundy/live_map/embed_params` (array) - The query parameters of the Live Map iframe URL, keyed by name, with the sanitized block/shortcode arguments as the second argument.
 * `fundy/live_map/embed_url` (string) - The final Live Map iframe URL.
+* `fundy/enable/sentinel` (bool) - Whether to report forms that fail to load (see "Load monitoring"). Default is true unless the "Load Monitoring" setting disables it.
+* `fundy/sentinel/config` (array) - The load sentinel's runtime configuration: the surge and relay URLs, the bundle `src` it watches, `timeout` (ms after `load`, default 10000), `cap` (ms after the sentinel starts, default 30000), `directTimeout` (ms before falling back to the relay, default 5000), `sampleRate` (0-1, default 1) and `allowAutomation` (report from automated browsers, default false).
+* `fundy/sentinel/visitor_ip` (string) - The visitor IP address the relay forwards to Fundy. Defaults to `REMOTE_ADDR` when it is public, otherwise the first public address in `CF-Connecting-IP`, `X-Real-IP` or `X-Forwarded-For`.
 
 ### JavaScript filters (editor preview)
 
@@ -108,6 +111,26 @@ You can override the site's Theme setting for a single form with the `theme` att
 ```[fundy_form id='13' theme='clay']```
 
 Note: URL parameter keys are restricted to letters, digits, `_` and `-` (max 64 characters); values are capped at 500 characters. Entries outside those limits are dropped at render time.
+
+## Load monitoring
+
+On pages that load the forms bundle, the plugin prints a small inline script (the sentinel, `src/sentinel/index.js`) directly before the bundle's `<script>` tag. It sends nothing while forms load normally. When a form has not reached `ready` 10 seconds after the page's `load` event (or 30 seconds after the sentinel started, if `load` never fires), it sends one report per page, reason and browser session:
+
+1. To Fundy's surge service (`FUNDY_SURGE_URL/api/v1/load-failures`), which records the visitor's network operator and country, discards the IP address, and reports the failure to Fundy's error tracking.
+2. If surge can't be reached - a network that blocks the Fundy domain, or a firewall that answers with its own block page - to this site's `POST /wp-json/fundy/v1/sentinel` route, which forwards the report to surge with the visitor's IP address. The route only accepts reports for this site and is limited to 30 requests per minute.
+
+| Reason | Meaning |
+| --- | --- |
+| `script-csp` | The site's Content Security Policy blocked the bundle. |
+| `script-error` | The bundle request failed: network error, HTTP error, ad blocker or firewall. |
+| `script-slow` | The bundle had not arrived 30 seconds after the sentinel started. |
+| `script-rewritten` | An optimizer or consent tool replaced the bundle tag (for example WP Rocket's "Delay JS"). |
+| `script-missing` | The bundle tag is gone from the page. |
+| `script-not-executed` | The bundle downloaded but never ran. |
+| `schema-failed` | The bundle ran, but the form could not load its schema or crashed while rendering. |
+| `stuck-loading` | The bundle ran, but the form was still loading at the deadline. |
+
+The sentinel adds nothing to pages without a form, keeps the bundle's `defer`, and makes no requests and no storage writes when forms load. Turn it off with the "Load Monitoring" setting or the `fundy/enable/sentinel` filter.
 
 ## Notes & accepted trade-offs
 

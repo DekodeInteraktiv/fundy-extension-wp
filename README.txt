@@ -37,6 +37,8 @@ This plugin connects to the Fundy API to facilitate the fundraising functionalit
 
 It sends users personal data (manually entered into a form) when they submit a form. Form analytics events are sent to Fundy's own analytics service; no third-party analytics providers are used.
 
+When a form fails to load, a diagnostic report is sent to Fundy: by the visitor's browser, or, if the visitor's network blocks Fundy, by this site's server on the visitor's behalf. The report contains the page address without its query string, the browser's connection type and the failure reason; when the site's server sends it, it also contains the visitor's IP address. Fundy uses the IP address only to look up the network operator and country, then discards it, and uses Sentry (Functional Software, Inc.) to analyse the reports. Nothing is sent while forms load normally. Turn this off with the "Load Monitoring" setting.
+
 This service is provided by "Dekode Fundraising": [privacy policy](https://fundy.cloud/en/page/privacy).
 
 == Frequently Asked Questions ==
@@ -53,6 +55,9 @@ Please report security bugs found in the source code of the Dekode Fundraising p
 2. Example of the frontend form.
 
 == Changelog ==
+
+= Unreleased =
+* Enhancement- Forms that fail to load are now reported to Fundy, including the reason (for example a firewall or a page optimizer blocking the form) and the visitor's network operator, so problems can be found and fixed without waiting for a donor to complain. Nothing is sent while forms load normally, and the "Load Monitoring" setting turns it off.
 
 = 2.7.0 (2026-10-30) =
 * Enhancement- New "Fundy Live Map" block and `[fundy_live_map]` shortcode embed your organization's live donation map on any page, with today's counters. The map shows anonymous, approximate activity and nothing about individual donors.

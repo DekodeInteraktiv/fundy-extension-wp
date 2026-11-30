@@ -250,6 +250,13 @@ function get_disable_form_events(): bool {
 }
 
 /**
+ * Whether load-failure reporting is turned off.
+ */
+function get_disable_load_monitoring(): bool {
+	return ! empty( get_setting_value( 'disable_load_monitoring', '' ) );
+}
+
+/**
  * Retrieve the debug config value.
  */
 function get_debug_enabled(): bool {

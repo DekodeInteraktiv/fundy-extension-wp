@@ -14,6 +14,7 @@ use function Dekode\Fundraising\Settings\get_custom_css_url;
 use function Dekode\Fundraising\Settings\get_debug_enabled;
 use function Dekode\Fundraising\Settings\get_disable_data_layer_event;
 use function Dekode\Fundraising\Settings\get_disable_form_events;
+use function Dekode\Fundraising\Settings\get_disable_load_monitoring;
 use function Dekode\Fundraising\Settings\get_forms_script_env;
 use function Dekode\Fundraising\Settings\get_tracking_script_enabled;
 use function Dekode\Fundraising\Settings\get_tracking_script_env;
@@ -71,6 +72,7 @@ function register_settings(): void {
 				'tracking_script'          => 'prod',
 				'disable_data_layer_event' => '',
 				'disable_form_events'      => '',
+				'disable_load_monitoring'  => '',
 				'debug'                    => '',
 				'theme'                    => '',
 				'theme_css_url'            => '',
@@ -152,6 +154,14 @@ function register_settings(): void {
 	);
 
 	\add_settings_field(
+		'fundy_disable_load_monitoring',
+		\__( 'Load Monitoring', 'dekode-fundraising' ),
+		__NAMESPACE__ . '\\disable_load_monitoring_callback',
+		'fundy_settings_page',
+		'fundy_settings_section'
+	);
+
+	\add_settings_field(
 		'fundy_tracking_script',
 		\__( 'Tracking Script', 'dekode-fundraising' ),
 		__NAMESPACE__ . '\\tracking_script_callback',
@@ -206,6 +216,7 @@ function sanitize_options( array|null $input ): array {
 		$sanitized['organization_public_id'] = '';
 		$sanitized['disable_data_layer_event'] = '';
 		$sanitized['disable_form_events'] = '';
+		$sanitized['disable_load_monitoring'] = '';
 		$sanitized['debug'] = '';
 		$sanitized['theme'] = '';
 		$sanitized['theme_css_url'] = '';
@@ -224,6 +235,7 @@ function sanitize_options( array|null $input ): array {
 	$sanitized['tracking_script'] = normalize_script_env( (string) ( $input['tracking_script'] ?? '' ), 'prod' );
 	$sanitized['disable_data_layer_event'] = ! empty( $input['disable_data_layer_event'] ) ? 'yes' : '';
 	$sanitized['disable_form_events'] = ! empty( $input['disable_form_events'] ) ? 'yes' : '';
+	$sanitized['disable_load_monitoring'] = ! empty( $input['disable_load_monitoring'] ) ? 'yes' : '';
 	$sanitized['debug'] = ! empty( $input['debug'] ) ? 'yes' : '';
 	$sanitized['theme'] = sanitize_theme_name( (string) ( $input['theme'] ?? '' ) );
 	$sanitized['custom_css_url'] = sanitize_custom_css_url( (string) ( $input['custom_css_url'] ?? '' ) );
@@ -655,6 +667,27 @@ function disable_form_events_callback(): void {
 		<?php \esc_html_e( 'Disable', 'dekode-fundraising' ); ?>
 	</label>
 	<p class="description"><?php \esc_html_e( 'Prevents pushing the form funnel events (view_item, add_to_cart, remove_from_cart, begin_checkout, add_payment_info) to the dataLayer. The purchase event still fires.', 'dekode-fundraising' ); ?></p>
+	<?php
+}
+
+/**
+ * Field callback for the load monitoring setting.
+ */
+function disable_load_monitoring_callback(): void {
+	$options = \get_option( 'fundy_options', [] );
+	$enabled = get_disable_load_monitoring();
+	?>
+	<label>
+		<input
+			type="checkbox"
+			name="fundy_options[disable_load_monitoring]"
+			value="yes"
+			<?php \checked( $enabled, true ); ?>
+			<?php \disabled( ( \is_multisite() && empty( $options['override_network'] ) ) ); ?>
+		/>
+		<?php \esc_html_e( 'Disable', 'dekode-fundraising' ); ?>
+	</label>
+	<p class="description"><?php \esc_html_e( 'Stops reporting forms that fail to load. When a form fails, the visitor\'s browser (or this site, if Fundy is unreachable from the visitor\'s network) sends a diagnostic report to Fundy: the page address without its query string, the failure reason and the network operator. No form values are sent.', 'dekode-fundraising' ); ?></p>
 	<?php
 }
 

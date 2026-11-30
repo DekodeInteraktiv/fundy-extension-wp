@@ -10,6 +10,7 @@ declare( strict_types = 1 );
 namespace Dekode\Fundraising\REST;
 
 use function Dekode\Fundraising\API\request;
+use function Dekode\Fundraising\Sentinel\is_enabled as sentinel_enabled;
 use function Dekode\Fundraising\Settings\get_api_key;
 
 if ( ! \defined( 'ABSPATH' ) ) {
@@ -38,6 +39,20 @@ function register_routes(): void {
 			},
 		]
 	);
+
+	if ( sentinel_enabled() ) {
+		// Anonymous by design: the sentinel posts here from visitors whose
+		// network can't reach Fundy. The handler validates and rate-limits.
+		\register_rest_route(
+			'fundy/v1',
+			'/sentinel',
+			[
+				'methods'             => \WP_REST_Server::CREATABLE,
+				'callback'            => 'Dekode\\Fundraising\\Sentinel\\handle_relay',
+				'permission_callback' => '__return_true',
+			]
+		);
+	}
 }
 
 /**

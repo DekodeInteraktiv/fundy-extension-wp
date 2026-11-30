@@ -254,6 +254,7 @@ require_once FUNDY_PLUGIN_DIR . 'inc/settings-page.php';
 require_once FUNDY_PLUGIN_DIR . 'inc/settings-page-network.php';
 require_once FUNDY_PLUGIN_DIR . 'inc/shortcodes.php';
 require_once FUNDY_PLUGIN_DIR . 'inc/assets.php';
+require_once FUNDY_PLUGIN_DIR . 'inc/sentinel.php';
 require_once FUNDY_PLUGIN_DIR . 'inc/head.php';
 require_once FUNDY_PLUGIN_DIR . 'inc/live-map.php';
 
