@@ -3,7 +3,7 @@ Tags: fundraising, donations, forms
 Requires at least: 6.4
 Requires PHP: 8.1
 Tested up to: 7.1
-Stable tag: 2.7.0
+Stable tag: 2.8.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -56,7 +56,7 @@ Please report security bugs found in the source code of the Dekode Fundraising p
 
 == Changelog ==
 
-= Unreleased =
+= 2.8.0 (2026-12-02) =
 * Enhancement- Forms that fail to load are now reported to Fundy, including the reason (for example a firewall or a page optimizer blocking the form) and the visitor's network operator, so problems can be found and fixed without waiting for a donor to complain. Nothing is sent while forms load normally, and the "Load Monitoring" setting turns it off.
 
 = 2.7.0 (2026-10-30) =

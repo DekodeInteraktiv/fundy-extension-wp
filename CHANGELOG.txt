@@ -1,4 +1,4 @@
-= Unreleased =
+= 2.8.0 (2026-12-02) =
 * Enhancement- Forms that fail to load are now reported to Fundy, including the reason (for example a firewall or a page optimizer blocking the form) and the visitor's network operator, so problems can be found and fixed without waiting for a donor to complain. Nothing is sent while forms load normally, and the "Load Monitoring" setting turns it off.
 
 = 2.7.0 (2026-10-30) =
